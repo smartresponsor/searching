@@ -11,6 +11,7 @@ use App\Searching\Factory\SearchResultPayloadFactory;
 use App\Searching\ValueObject\Query\SearchQueryRequest;
 use App\Searching\ValueObject\Result\SearchResultPayload;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 /**
  * Defines the search result payload builder responsibility within the Searching component runtime and its typed boundaries.
@@ -29,6 +30,19 @@ final readonly class SearchResultPayloadBuilder
      */
     public function build(Request $request): array
     {
+        // Until Host supplies a trusted actor, this is an anonymous search surface.
+        foreach (['userId', 'user_id', 'vendorId', 'vendor_id'] as $name) {
+            if ($request->query->has($name)) {
+                throw new BadRequestHttpException('untrusted_search_identity');
+            }
+        }
+
+        foreach (['X-Actor-Id', 'X-User-Id'] as $name) {
+            if ($request->headers->has($name)) {
+                throw new BadRequestHttpException('untrusted_search_identity');
+            }
+        }
+
         $query = trim((string) $request->query->get('q', ''));
 
         try {
@@ -40,11 +54,11 @@ final readonly class SearchResultPayloadBuilder
                 page: max(1, $request->query->getInt('page', 1)),
                 limit: max(1, min(100, $request->query->getInt('limit', 20))),
                 locale: $this->nullableString($request, 'locale'),
-                vendorId: $this->nullableString($request, 'vendorId'),
-                userId: $this->nullableString($request, 'userId'),
+                vendorId: null,
+                userId: null,
                 includeHighlights: $request->query->getBoolean('highlights', true),
                 includeFacets: $request->query->getBoolean('facets', true),
-                executionContext: $this->executionContextResolver->resolve($request, 'search.result.page', $this->nullableString($request, 'userId')),
+                executionContext: $this->executionContextResolver->resolve($request, 'search.result.page'),
                 metadata: [
                     'route' => 'searching_search_result',
                 ],
