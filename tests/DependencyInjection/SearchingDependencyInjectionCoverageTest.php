@@ -83,6 +83,23 @@ final class SearchingDependencyInjectionCoverageTest extends TestCase
         self::assertFalse($messenger->getParameter('searching.indexing.reindex.duplicate_guard'));
     }
 
+    public function testHttpTransportRequiresExplicitPerProviderOptIn(): void
+    {
+        $container = new ContainerBuilder();
+        (new SearchingExtension())->load([[
+            'providers' => [
+                'elasticsearch' => ['enabled' => true, 'dsn' => 'https://elastic.example.test', 'options' => ['transport' => 'http']],
+                'opensearch' => ['enabled' => false, 'dsn' => 'https://other.example.test', 'options' => ['transport' => 'http']],
+            ],
+        ]], $container);
+
+        self::assertSame('null', $container->getParameter('searching.default_provider'));
+        self::assertTrue($container->hasDefinition('searching.backend_client.elasticsearch'));
+        self::assertFalse($container->hasDefinition('searching.backend_client.opensearch'));
+        self::assertSame('searching.backend_client.elasticsearch', (string) $container->getDefinition(SearchElasticsearchProvider::class)->getArgument('$backendClient'));
+        self::assertSame(\App\Searching\Contract\Provider\SearchBackendClientInterface::class, (string) $container->getDefinition(SearchOpenSearchProvider::class)->getArgument('$backendClient'));
+    }
+
     public function testCompilerPassesWireTaggedServicesAndBundleRegistersPasses(): void
     {
         $providers = new ContainerBuilder();
