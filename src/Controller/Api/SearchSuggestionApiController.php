@@ -88,6 +88,12 @@ final readonly class SearchSuggestionApiController
             }
         }
 
+        foreach (['X-Actor-Id', 'X-User-Id'] as $name) {
+            if ($request->headers->has($name)) {
+                return true;
+            }
+        }
+
         return false;
     }
 

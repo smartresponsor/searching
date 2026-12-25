@@ -103,6 +103,12 @@ final readonly class SearchApiController
             }
         }
 
+        foreach (['X-Actor-Id', 'X-User-Id'] as $name) {
+            if ($request->headers->has($name)) {
+                return true;
+            }
+        }
+
         return false;
     }
 
