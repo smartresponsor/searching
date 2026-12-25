@@ -83,6 +83,28 @@ final class SearchBackendQueryBuilderTest extends TestCase
         );
     }
 
+    public function testItUsesTheTrimmedFilterField(): void
+    {
+        $payload = (new SearchBackendQueryBuilder())->build(
+            new SearchQuery(
+                query: 'invoice',
+                filters: [' status ' => 'open'],
+            ),
+            new SearchProviderConfiguration(
+                nameEntity: 'elasticsearch',
+                enabled: true,
+                dsn: null,
+                indexPrefix: 'sr',
+            ),
+        )->toPayload();
+
+        /** @var array{query: array{bool: array{filter: list<array<string, mixed>>}}} $payload */
+        self::assertSame(
+            ['term' => ['status' => 'open']],
+            $payload['query']['bool']['filter'][0],
+        );
+    }
+
     public function testItRejectsUnsupportedAssociativeFilterShape(): void
     {
         $this->expectException(\InvalidArgumentException::class);
