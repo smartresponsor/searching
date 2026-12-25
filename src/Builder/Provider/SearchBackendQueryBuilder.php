@@ -185,7 +185,8 @@ final class SearchBackendQueryBuilder implements SearchBackendQueryBuilderInterf
      */
     private function appendUserFilter(array &$filter, string $field, mixed $value): void
     {
-        if ('' === trim($field)) {
+        $field = trim($field);
+        if ('' === $field) {
             throw new \InvalidArgumentException('Search filter field must not be empty.');
         }
 
