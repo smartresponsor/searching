@@ -131,6 +131,7 @@ use App\Searching\Service\Indexing\SearchReindexDuplicateGuard;
 use App\Searching\Service\Indexing\SearchReindexJobReader;
 use App\Searching\Service\Indexing\SearchSyncReindexDispatcher;
 use App\Searching\Service\Provider\SearchDocumentPayloadMapper;
+use App\Searching\Service\Provider\SearchHttpBackendClient;
 use App\Searching\Service\Provider\SearchProviderStatusCollector;
 use App\Searching\Service\Provider\SearchQueryPayloadMapper;
 use App\Searching\Service\Provider\SearchUnavailableBackendClient;
@@ -755,6 +756,14 @@ final class SearchingExtension extends Extension
             ->setFactory([SearchProviderConfiguration::class, 'fromArray'])
             ->setArguments([$nameEntity, $providerConfig]);
 
+        $backendClientServiceId = SearchBackendClientInterface::class;
+        if (true === ($providerConfig['enabled'] ?? false) && 'http' === ($providerConfig['options']['transport'] ?? null)) {
+            $backendClientServiceId = sprintf('searching.backend_client.%s', $nameEntity);
+            $container->register($backendClientServiceId, SearchHttpBackendClient::class)
+                ->setAutowired(true)
+                ->setArgument('$configuration', new Reference($configurationServiceId));
+        }
+
         $container->register($providerClass)
             ->setAutowired(true)
             ->setAutoconfigured(true)
@@ -764,7 +773,7 @@ final class SearchingExtension extends Extension
             ->setArgument('$suggestionBuilder', new Reference(SearchBackendSuggestionBuilderInterface::class))
             ->setArgument('$bulkOperationBuilder', new Reference(SearchBulkOperationBuilderInterface::class))
             ->setArgument('$mappingBuilder', new Reference(SearchIndexMappingBuilderInterface::class))
-            ->setArgument('$backendClient', new Reference(SearchBackendClientInterface::class))
+            ->setArgument('$backendClient', new Reference($backendClientServiceId))
             ->addTag('searching.provider', ['nameEntity' => $nameEntity]);
     }
 }

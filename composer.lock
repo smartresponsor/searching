@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8b3faa07371d49cc1203084ef2f8d47a",
+    "content-hash": "6f6cb10576e0009e926c8319dfcad2e2",
     "packages": [
         {
             "name": "collectioning/collection",

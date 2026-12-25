@@ -21,6 +21,7 @@
     "symfony/routing": "^8.1",
     "symfony/console": "^8.1",
     "symfony/http-foundation": "^8.1",
+    "symfony/http-client": "^8.1",
     "symfony/messenger": "^8.1",
     "doctrine/orm": "^3.0",
     "doctrine/doctrine-bundle": "^3.0",
